@@ -6,7 +6,8 @@ from urllib.parse import urlparse, parse_qs, urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError, URLError
 import json
-
+from html import unescape
+import re
 app = FastAPI(title="CLIPORA AI")
 
 app.add_middleware(
@@ -60,6 +61,7 @@ def health():
     }
 
 
+
 @app.post("/video-info")
 def video_info(request: VideoRequest):
     video_id = get_video_id(request.video_url)
@@ -84,20 +86,35 @@ def video_info(request: VideoRequest):
                 response.read().decode("utf-8")
             )
 
+        iframe_html = data.get("html", "")
+
+        title_match = re.search(
+            r'<iframe[^>]*\btitle=["\']([^"\']*)',
+            iframe_html,
+            re.IGNORECASE
+        )
+
+        video_title = (
+            unescape(title_match.group(1))
+            if title_match else data.get("title")
+        )
+
         return {
             "status": "success",
             "video_id": video_id,
-            "title": data.get("title"),
+            "title": video_title,
             "channel": data.get("author_name"),
-            "thumbnail": data.get("thumbnail_url"),
+            "thumbnail": data.get("thumbnail_url")
+                or f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg",
             "message": "Video information retrieved successfully."
         }
 
     except (HTTPError, URLError, TimeoutError, ValueError):
         raise HTTPException(
             status_code=404,
-            detail="Video information unavailable. Check the link and video visibility."
+            detail="Video information unavailable."
         )
+        
 
 
 @app.post("/process")
