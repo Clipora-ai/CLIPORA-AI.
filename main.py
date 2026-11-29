@@ -55,30 +55,23 @@ def video_info(request: VideoRequest):
     if not video_id:
         raise HTTPException(400, "Invalid YouTube video URL")
 
-    oembed_url = (
+        oembed_url = (
         "https://www.youtube.com/oembed"
-        f"?url=https://www.youtube.com/watch?v={video_id}&format=json"
+        # keep your existing URL code
     )
 
-     try:
+    try:
         with urlopen(oembed_url, timeout=15) as response:
-            data = json.loads(response.read().decode("utf-8"))
-        iframe_html = str(data.get("html") or "")
-        title_match = re.search(r'<iframe[^>]*\btitle="([^"]+)"', iframe_html)
-        video_title = title_match.group(1) if title_match else "Title unavailable"
-        return {
-            "status": "success",
-            "video_id": video_id,
-            "title": str(video_title),
-            "channel": data.get("author_name") or "Channel unavailable",
-            "thumbnail": data.get("thumbnail_url") or None,
-            "message": "Video information retrieved successfully."
-    }
+            # keep your existing code
+            return {
+                # keep your existing response
+            }
 
-     except (HTTPError, URLError, TimeoutError):
+    except (HTTPError, URLError, TimeoutError):
         raise HTTPException(
             404,
-            "Video information unavailable. Check the link and video visibility."
+            "Video information unavailable."
+        )
     )
         )
 
